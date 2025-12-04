@@ -1,0 +1,490 @@
+/* --- DESIGN SYSTEM: VARIÁVEIS GLOBAIS (TEMA CLARO) --- */
+:root {
+  /* ... (suas variáveis --roxo-principal, etc. estão aqui) ... */
+  --azul-principal: #0d6fff;
+  --roxo-principal: #370199;
+  --roxo-hover: #4a16b0;
+  --fundo-principal: #f8f8fc;
+  --fundo-painel: #fefeff;
+  --fundo-componente: #e4e4f2;
+  --cor-borda: #e4e4f2;
+  --texto-principal: #0c0c12;
+  --texto-secundario: #4c4b67;
+  --texto-branco: #fefeff;
+  --cinza-claro: #d1d1e4;
+  --sombra-painel: 0px 4px 16px rgba(0, 0, 0, 0.06);
+  --transicao-rapida: all 0.2s ease-in-out;
+  --transicao-media: all 0.4s ease-in-out;
+  --font-family: "Inter", sans-serif;
+}
+
+/* --- ESTILOS GLOBAIS E RESET --- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--fundo-principal);
+  color: var(--texto-principal);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+}
+
+/* --- HEADER (Como definido anteriormente) --- */
+.app-header {
+  background-color: var(--fundo-painel); border-bottom: 1px solid var(--cor-borda);
+  padding: 16px 32px; flex-shrink: 0; z-index: 10;
+}
+.header-content {
+  display: flex; justify-content: space-between; align-items: center;
+  max-width: 1440px; margin: 0 auto;
+}
+.logo-simpatia { height: 40px; }
+.header-nav {
+  display: flex; align-items: center; gap: 16px;
+  position: absolute; left: 50%; transform: translateX(-50%);
+}
+.nav-link {
+  display: flex; align-items: center; gap: 8px; color: var(--texto-secundario);
+  text-decoration: none; font-weight: 500; padding: 8px 12px;
+  border-radius: 8px; transition: var(--transicao-rapida);
+}
+.nav-link:hover {
+  background-color: var(--fundo-componente); color: var(--texto-principal);
+}
+.cta-button {
+  display: flex; align-items: center; gap: 8px;
+  background-color: var(--fundo-componente); color: var(--roxo-principal);
+  font-weight: 600; text-decoration: none; padding: 8px 16px;
+  border-radius: 8px; transition: var(--transicao-rapida);
+}
+.logo-unifenas { height: 20px; }
+.cta-button:hover { background-color: var(--cinza-claro); }
+
+/* ================================================================
+  MÁGICA DA UI DINÂMICA (Estados de Visualização)
+================================================================
+*/
+.app-container {
+  flex-grow: 1;
+  display: grid;
+  width: 100%;
+  height: 1px; /* Hack para 'flex-grow: 1' funcionar */
+  transition: grid-template-columns 0.5s ease-in-out;
+}
+
+/* --- ESTADO 1: CONFIGURAÇÃO --- */
+.view-config .app-container {
+  /* O formulário (1fr) ocupa todo o espaço.
+    O chat (0fr) e o plano (0fr) têm largura zero.
+  */
+  grid-template-columns: 1fr 0fr 0fr;
+}
+
+.view-config .chat-panel,
+.view-config .plan-panel {
+  /* Oculta os painéis que não são o formulário */
+  visibility: hidden;
+  opacity: 0;
+  padding: 0;
+  border: none;
+}
+.view-config .form-panel {
+  /* Centraliza o formulário na tela */
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  border-right: none;
+}
+
+/* --- ESTADO 2: REFINAMENTO --- */
+.view-refine .app-container {
+  /* O layout de 3 colunas que você tinha, 
+    mas agora ele é ativado dinamicamente.
+  */
+  grid-template-columns: 370px 1fr 1fr;
+}
+
+.view-refine .chat-panel,
+.view-refine .plan-panel {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.4s ease-in-out 0.2s; /* Fade-in suave */
+}
+
+/* ================================================================
+  PAINEL 1: FORMULÁRIO (Estilo moderno com Accordion)
+================================================================
+*/
+.form-panel {
+  background-color: var(--fundo-painel);
+  border-right: 1px solid var(--cor-borda);
+  padding: 32px;
+  overflow-y: auto;
+  height: 100%;
+  transition: var(--transicao-media);
+}
+.form-header {
+  margin-bottom: 24px;
+}
+.form-header h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--texto-principal);
+  margin-bottom: 4px;
+}
+.form-header p {
+  font-size: 1rem;
+  color: var(--texto-secundario);
+}
+
+/* Estilo do Accordion <details> */
+.form-section {
+  background-color: #fff;
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.form-section:last-of-type {
+  margin-bottom: 32px;
+}
+.form-section[open] summary {
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+/* Estilo do <summary> (o título clicável) */
+summary {
+  list-style: none; /* Remove a seta padrão */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--roxo-principal);
+}
+summary::-webkit-details-marker { display: none; } /* Remove seta no Chrome */
+
+/* Ícone de "abrir/fechar" customizado */
+summary::after {
+  content: '+';
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--roxo-principal);
+  transition: transform 0.2s ease;
+}
+.form-section[open] summary::after {
+  transform: rotate(45deg);
+}
+/* Conteúdo dentro do <details> */
+.form-section > div {
+  padding: 24px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+.form-group-inline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.form-panel label {
+  display: block;
+  font-weight: 500;
+  color: var(--texto-secundario);
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+.form-panel select,
+.form-panel input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cinza-claro);
+  background-color: #fff;
+  font-family: var(--font-family);
+  font-size: 1rem;
+  transition: var(--transicao-rapida);
+}
+.form-panel select:focus,
+.form-panel input:focus {
+  outline: none;
+  border-color: var(--roxo-principal);
+  box-shadow: 0 0 0 3px rgba(55, 1, 153, 0.2);
+}
+
+/* Estilo dos Checkboxes */
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--texto-secundario);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: var(--transicao-rapida);
+}
+.check-label:hover {
+  background-color: var(--fundo-componente);
+}
+.check-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--roxo-principal);
+  flex-shrink: 0;
+}
+
+/* Botão principal de Gerar */
+.cta-gerar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: var(--roxo-principal);
+  color: var(--texto-branco);
+  border: none;
+  border-radius: 8px;
+  padding: 16px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: var(--transicao-rapida);
+}
+.cta-gerar:hover {
+  background-color: var(--roxo-hover);
+  box-shadow: 0 4px 15px rgba(55, 1, 153, 0.3);
+}
+
+/* ================================================================
+  PAINEL 2: CHAT (Design refinado)
+================================================================
+*/
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--fundo-principal);
+  border-right: 1px solid var(--cor-borda);
+  height: 100%;
+  transition: var(--transicao-media);
+}
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--cor-borda);
+  flex-shrink: 0;
+}
+.chat-header h4 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--texto-principal);
+}
+/* Botão para voltar às configs */
+#config-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px solid var(--cinza-claro);
+  color: var(--texto-secundario);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: var(--transicao-rapida);
+}
+#config-toggle-btn:hover {
+  background: var(--fundo-componente);
+  color: var(--texto-principal);
+  border-color: var(--fundo-componente);
+}
+
+.chat-history {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.message {
+  padding: 12px 16px; border-radius: 16px; max-width: 85%;
+  line-height: 1.5; word-wrap: break-word;
+}
+.message p { margin: 0; }
+.user-message {
+  align-self: flex-end; background-color: var(--azul-principal);
+  color: var(--texto-branco); border-bottom-right-radius: 4px;
+}
+.bot-message {
+  align-self: flex-start; background-color: var(--fundo-componente);
+  color: var(--texto-principal); border-bottom-left-radius: 4px;
+}
+.chat-input-area {
+  padding: 16px 24px;
+  border-top: 1px solid var(--cor-borda);
+  background-color: var(--fundo-principal);
+  flex-shrink: 0;
+}
+.chat-input-wrapper {
+  display: flex; align-items: flex-end; gap: 8px;
+  background-color: var(--fundo-painel); border: 1px solid var(--cor-borda);
+  border-radius: 12px; padding: 8px 8px 8px 16px;
+  transition: var(--transicao-rapida); box-shadow: var(--sombra-painel);
+}
+.chat-input-wrapper:focus-within {
+  border-color: var(--roxo-principal);
+  box-shadow: 0 0 0 3px rgba(55, 1, 153, 0.2);
+}
+#user-input {
+  flex-grow: 1; border: none; background: transparent; resize: none;
+  font-family: var(--font-family); font-size: 16px;
+  color: var(--texto-principal); padding: 8px 0; max-height: 150px;
+  overflow-y: auto; line-height: 1.5;
+}
+#user-input:focus { outline: none; }
+#send-btn {
+  background-color: var(--roxo-principal); color: var(--texto-branco);
+  border: none; width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: 8px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; transition: var(--transicao-rapida);
+}
+#send-btn:hover { background-color: var(--roxo-hover); }
+
+/* ================================================================
+  PAINEL 3: PLANO (Design refinado)
+================================================================
+*/
+.plan-panel {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--fundo-painel);
+  height: 100%;
+  padding: 0; /* Removido padding para o header interno */
+  transition: var(--transicao-media);
+}
+.plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--cor-borda);
+  flex-shrink: 0;
+}
+.plan-header h4 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--texto-principal);
+}
+#download-pdf-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--roxo-principal);
+  color: var(--texto-branco);
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: var(--transicao-rapida);
+  /* display: none; (Seu JS deve controlar isso) */
+}
+#download-pdf-btn:hover { background-color: var(--roxo-hover); }
+
+.plan-output-container {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 24px 32px; /* Padding para o conteúdo */
+}
+.placeholder-text {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%; text-align: center;
+  color: var(--texto-secundario);
+}
+.placeholder-text h2 {
+  font-size: 1.5rem; color: var(--texto-principal); margin-bottom: 8px;
+}
+
+/* --- ESTILOS DO CONTEÚDO GERADO (Crítico) --- */
+.plan-output-container h2 {
+  font-size: 1.8rem; font-weight: 700; color: var(--texto-principal);
+  margin-top: 16px; margin-bottom: 16px;
+  border-bottom: 2px solid var(--roxo-principal); padding-bottom: 8px;
+}
+.plan-output-container h2:first-of-type { margin-top: 0; }
+.plan-output-container h3 {
+  font-size: 1.3rem; font-weight: 600; color: var(--roxo-principal);
+  margin-top: 24px; margin-bottom: 12px;
+}
+.plan-output-container p {
+  font-size: 1rem; color: var(--texto-secundario);
+  line-height: 1.6; margin-bottom: 16px;
+}
+.plan-output-container ul, .plan-output-container ol {
+  padding-left: 20px; margin-bottom: 16px;
+}
+.plan-output-container li {
+  padding-left: 12px; margin-bottom: 10px;
+  color: var(--texto-secundario); line-height: 1.6;
+}
+.plan-output-container ul > li {
+  list-style-type: none; position: relative;
+}
+.plan-output-container ul > li::before {
+  content: "•"; color: var(--roxo-principal); font-weight: bold;
+  font-size: 1.2rem; display: inline-block; position: absolute;
+  left: -16px; top: 0px;
+}
+.plan-output-container ol { list-style-type: decimal; }
+.plan-output-container strong {
+  color: var(--texto-principal); font-weight: 600;
+}
+
+/* --- RESPONSIVIDADE --- */
+@media (max-width: 1100px) {
+  /* No modo de refinamento, empilha o chat e o plano */
+  .view-refine .app-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    height: auto;
+  }
+  .view-refine .chat-panel {
+    height: 60vh;
+    border-right: none;
+    border-bottom: 2px solid var(--cor-borda);
+  }
+  .view-refine .plan-panel {
+    height: auto;
+  }
+  /* Oculta o painel de config no celular (simplifica a UI) */
+  .view-refine .form-panel {
+    display: none;
+  }
+  
+  /* Ajusta o formulário no modo config */
+  .view-config .form-panel {
+    padding: 16px;
+  }
+  .form-section > div {
+    padding: 16px;
+  }
+}
